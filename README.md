@@ -2,7 +2,7 @@
 
 **Español** · [English](README.en.md)
 
-Programa de escritorio para Windows (Python y Tkinter) que lee, edita y añade metadatos de imágenes, y copia un campo (por ejemplo `Comment`) de una imagen a muchas otras de una vez.
+Programa de escritorio para Windows y Linux (Python y Tkinter) que lee, edita y añade metadatos de imágenes, y copia un campo (por ejemplo `Comment`) de una imagen a muchas otras de una vez.
 
 ## Qué hace
 
@@ -19,6 +19,8 @@ Programa de escritorio para Windows (Python y Tkinter) que lee, edita y añade m
 El programa para Windows está en el apartado *Releases* de este repositorio (no necesita Python).
 
 Windows puede mostrar un aviso de SmartScreen porque el ejecutable no está firmado: pulsa *Más información* > *Ejecutar de todas formas*.
+
+En Ubuntu o Debian, descarga el `.deb` e instálalo con `sudo apt install ./editor-metadatos_*_all.deb`. Queda en el menú y en «Abrir con» de las imágenes, y avisa al abrirse si hay una versión nueva.
 
 ## Ejecutar desde el código
 
@@ -48,6 +50,8 @@ python metadata.py imagen1.png imagen2.jpg
 pip install pyinstaller
 pyinstaller --onefile --windowed --name editor_metadatos editor.py
 ```
+
+En Linux, `./build-deb.sh` crea el paquete `.deb`. Al subir una etiqueta `vX.Y.Z`, GitHub compila y publica los dos.
 
 El ejecutable queda en la carpeta `dist/`. Se abre con doble clic o arrastrando una imagen encima.
 

@@ -1,0 +1,55 @@
+# Al subir una etiqueta vX.Y.Z: pruebas, compilar y publicar la release.
+name: Publicar versión
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: La etiqueta coincide con version.py
+        run: test "v$(python3 -c 'import version; print(version.VERSION)')" = "$GITHUB_REF_NAME"
+      - run: sudo apt-get update && sudo apt-get install -y python3-pil python3-pil.imagetk python3-tk python3-pip
+      - name: Pruebas
+        run: python3 test_editor.py && python3 test_actualizar.py
+      - run: ./build-deb.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*.deb
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pyinstaller
+      - run: pyinstaller --onefile --windowed --name editor_metadatos editor.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: "dist/*.exe"
+          if-no-files-found: error
+
+  publicar:
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: archivos
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" archivos/* -R "$GITHUB_REPOSITORY" --generate-notes

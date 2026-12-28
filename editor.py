@@ -12,6 +12,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from PIL import Image, ExifTags, ImageTk, PngImagePlugin
 
+import actualizar
 from metadata import leer_metadatos
 
 EXIF_POR_NOMBRE = {t.name: t.value for t in ExifTags.Base}
@@ -287,4 +288,6 @@ class App(tk.Tk):
 
 
 if __name__ == "__main__":
-    App(sys.argv[1] if len(sys.argv) > 1 else None).mainloop()
+    app = App(sys.argv[1] if len(sys.argv) > 1 else None)
+    actualizar.comprobar_al_abrir(app)
+    app.mainloop()
