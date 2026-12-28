@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt pyinstaller
-      - run: pyinstaller --onefile --windowed --name editor_metadatos editor.py
+      - run: 'pyinstaller --onefile --windowed --name editor_metadatos --icon icono.ico --add-data "icono.png;." editor.py'
       - uses: actions/upload-artifact@v4
         with:
           name: windows

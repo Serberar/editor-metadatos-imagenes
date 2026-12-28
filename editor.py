@@ -95,8 +95,12 @@ def copiar_campo(clave, valor, rutas, sobrescribir):
 
 class App(tk.Tk):
     def __init__(self, ruta=None):
-        super().__init__()
+        super().__init__(className="EditorMetadatos")
         self.title("Editor de metadatos")
+        icono = os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__))), "icono.png")
+        if os.path.exists(icono):
+            self.icono = ImageTk.PhotoImage(file=icono, master=self)  # referencia necesaria o Tk la borra
+            self.iconphoto(True, self.icono)
         self.geometry("1100x700")
         self.ed = None
         self.ruta = None

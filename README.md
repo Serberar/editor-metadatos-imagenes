@@ -48,7 +48,7 @@ python metadata.py imagen1.png imagen2.jpg
 
 ```bash
 pip install pyinstaller
-pyinstaller --onefile --windowed --name editor_metadatos editor.py
+pyinstaller --onefile --windowed --name editor_metadatos --icon icono.ico --add-data "icono.png;." editor.py
 ```
 
 En Linux, `./build-deb.sh` crea el paquete `.deb`. Al subir una etiqueta `vX.Y.Z`, GitHub compila y publica los dos.

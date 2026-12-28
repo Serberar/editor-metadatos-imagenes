@@ -10,3 +10,4 @@ dist/
 *.tif
 *.tiff
 !docs/*.png
+!icono.png
