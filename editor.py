@@ -9,10 +9,11 @@ import io
 import os
 import sys
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import messagebox, ttk
 from PIL import Image, ExifTags, ImageTk, PngImagePlugin
 
 import actualizar
+from estilo import Estilo, elegir_archivos, elegir_destino
 from metadata import leer_metadatos
 
 EXIF_POR_NOMBRE = {t.name: t.value for t in ExifTags.Base}
@@ -101,61 +102,64 @@ class App(tk.Tk):
         if os.path.exists(icono):
             self.icono = ImageTk.PhotoImage(file=icono, master=self)  # referencia necesaria o Tk la borra
             self.iconphoto(True, self.icono)
-        self.geometry("1100x700")
+        self.estilo = Estilo(self)
+        px = self.estilo.px
         self.ed = None
         self.ruta = None
         self.cambios = False
 
-        barra = ttk.Frame(self, padding=4)
+        barra = ttk.Frame(self, padding=px(12))
         barra.pack(fill="x")
-        ttk.Button(barra, text="Abrir imagen...", command=self.abrir).pack(side="left")
-        self.btn_guardar = ttk.Button(barra, text="Guardar como...", command=self.guardar, state="disabled")
-        self.btn_guardar.pack(side="left", padx=4)
-        self.btn_copiar = ttk.Button(barra, text="Copiar campo a otras imagenes...", command=self.copiar_a_otras,
+        ttk.Button(barra, text="Abrir imagen…", command=self.abrir, style="Principal.TButton").pack(side="left")
+        self.btn_guardar = ttk.Button(barra, text="Guardar como…", command=self.guardar, state="disabled")
+        self.btn_guardar.pack(side="left", padx=px(8))
+        self.btn_copiar = ttk.Button(barra, text="Copiar campo a otras imágenes…", command=self.copiar_a_otras,
                                      state="disabled")
         self.btn_copiar.pack(side="left")
-        self.lbl_ruta = ttk.Label(barra, text="Ninguna imagen abierta")
-        self.lbl_ruta.pack(side="left", padx=8)
+        self.lbl_ruta = ttk.Label(self, text="Ninguna imagen abierta", style="Suave.TLabel", width=20)
+        self.lbl_ruta.pack(fill="x", padx=px(12))
 
         panel = ttk.PanedWindow(self, orient="horizontal")
-        panel.pack(fill="both", expand=True, padx=4, pady=4)
+        panel.pack(fill="both", expand=True, padx=px(12), pady=px(10))
 
         # Izquierda: vista previa + todos los metadatos (solo lectura)
         izq = ttk.Frame(panel)
         panel.add(izq, weight=1)
         self.preview = ttk.Label(izq, anchor="center")
-        self.preview.pack(fill="x", pady=4)
-        ttk.Label(izq, text="Todos los metadatos (solo lectura)").pack(anchor="w")
-        self.txt_info = tk.Text(izq, wrap="word", state="disabled", height=10)
+        self.preview.pack(fill="x", pady=(0, px(8)))
+        ttk.Label(izq, text="Todos los metadatos (solo lectura)", style="Suave.TLabel").pack(anchor="w", pady=(0, px(6)))
+        self.txt_info = self.estilo.texto(tk.Text(izq, wrap="word", state="disabled", height=8, width=36, font="TkTextFont"))
         self.txt_info.pack(fill="both", expand=True)
 
         # Derecha: campos editables
         der = ttk.Frame(panel)
         panel.add(der, weight=2)
-        self.lbl_campos = ttk.Label(der, text="Campos editables")
-        self.lbl_campos.pack(anchor="w")
-        self.tabla = ttk.Treeview(der, columns=("valor",), height=10)
-        self.tabla.heading("#0", text="Campo")
-        self.tabla.heading("valor", text="Valor")
-        self.tabla.column("#0", width=160, stretch=False)
+        self.lbl_campos = ttk.Label(der, text="Campos editables", style="Suave.TLabel")
+        self.lbl_campos.pack(anchor="w", pady=(0, px(6)))
+        self.tabla = ttk.Treeview(der, columns=("valor",), height=6)
+        self.tabla.heading("#0", text="Campo", anchor="w")
+        self.tabla.heading("valor", text="Valor", anchor="w")
+        self.tabla.column("#0", width=px(190), stretch=False)
+        self.tabla.column("valor", width=px(330))
         self.tabla.bind("<<TreeviewSelect>>", self.seleccionar)
 
-        form = ttk.Frame(der, padding=(0, 6))
+        form = ttk.Frame(der, padding=(0, px(10), 0, 0))
         form.pack(side="bottom", fill="x")  # antes que la tabla: no se corta al encoger la ventana
         self.tabla.pack(fill="both", expand=True)
-        ttk.Label(form, text="Campo:").grid(row=0, column=0, sticky="w")
+        ttk.Label(form, text="Campo").grid(row=0, column=0, sticky="w", padx=(0, px(10)))
         self.ent_clave = ttk.Entry(form)
         self.ent_clave.grid(row=0, column=1, sticky="ew")
-        ttk.Label(form, text="Valor:").grid(row=1, column=0, sticky="nw")
-        self.txt_valor = tk.Text(form, height=6, wrap="word")
-        self.txt_valor.grid(row=1, column=1, sticky="ew", pady=4)
+        ttk.Label(form, text="Valor").grid(row=1, column=0, sticky="nw", pady=px(12))
+        self.txt_valor = self.estilo.texto(tk.Text(form, height=5, width=40, wrap="word", font="TkTextFont"))
+        self.txt_valor.grid(row=1, column=1, sticky="ew", pady=px(8))
         form.columnconfigure(1, weight=1)
         botones = ttk.Frame(form)
         botones.grid(row=2, column=1, sticky="e")
         ttk.Button(botones, text="Nuevo", command=self.limpiar).pack(side="left")
-        ttk.Button(botones, text="Aplicar (anadir/editar)", command=self.aplicar).pack(side="left", padx=4)
+        ttk.Button(botones, text="Aplicar", command=self.aplicar, style="Principal.TButton").pack(side="left", padx=px(8))
         ttk.Button(botones, text="Borrar campo", command=self.borrar).pack(side="left")
 
+        self.estilo.ventana(1100, 740)
         self.protocol("WM_DELETE_WINDOW", self.salir)
         if ruta:
             self.cargar(ruta)
@@ -181,7 +185,7 @@ class App(tk.Tk):
         self.lbl_campos.config(text="Campos de texto PNG (nombre libre)" if self.ed.texto is not None
                                else "Etiquetas EXIF (Artist, Copyright, ImageDescription, Software...)")
         miniatura = self.ed.img.copy()
-        miniatura.thumbnail((350, 250))
+        miniatura.thumbnail(self.estilo.px(350, 230))
         self.foto = ImageTk.PhotoImage(miniatura)  # referencia necesaria o Tk la borra
         self.preview.config(image=self.foto)
         self.mostrar_info(ruta)
@@ -243,9 +247,8 @@ class App(tk.Tk):
 
     def guardar(self):
         base, ext = os.path.splitext(self.ruta)
-        destino = filedialog.asksaveasfilename(  # el dialogo ya pide confirmar si sobrescribe
-            initialdir=os.path.dirname(self.ruta), initialfile=os.path.basename(f"{base}_editado{ext}"),
-            defaultextension=ext, filetypes=[(ext.upper().lstrip("."), f"*{ext}")])
+        destino = elegir_destino(  # el dialogo ya pide confirmar si sobrescribe
+            os.path.basename(f"{base}_editado{ext}"), os.path.dirname(os.path.abspath(self.ruta)), ext)
         if not destino:
             return
         try:
@@ -281,9 +284,7 @@ class App(tk.Tk):
 
     def dialogo_imagenes(self, multiple=False):
         tipos = [("Imagenes", "*.png *.jpg *.jpeg *.tif *.tiff *.webp"), ("Todos", "*.*")]
-        if multiple:
-            return filedialog.askopenfilenames(title="Imagenes de destino", filetypes=tipos)
-        return filedialog.askopenfilename(filetypes=tipos)
+        return elegir_archivos("Imágenes de destino" if multiple else "Abrir imagen", tipos, multiple)
 
     def salir(self):
         if self.cambios and not messagebox.askyesno("Cambios sin guardar", "Salir sin guardar?"):

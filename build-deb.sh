@@ -18,7 +18,7 @@ if [[ -f $ICONO ]]; then
     destino=$pkg/usr/share/icons/hicolor/256x256/apps
     mkdir -p "$destino"
     python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGBA").resize((256, 256)).save(sys.argv[2])' "$ICONO" "$destino/$PAQUETE.png"
-    ICONO=$PAQUETE
+    ICONO=/usr/share/icons/hicolor/256x256/apps/$PAQUETE.png  # ruta directa: GNOME recuerda como ausente un icono recién instalado
 fi
 if [[ -f LICENSE ]]; then cp LICENSE "$pkg/usr/share/doc/$PAQUETE/copyright"; fi
 printf '#!/bin/sh\nexec /usr/bin/python3 /usr/share/%s/%s "$@"\n' "$PAQUETE" "$PRINCIPAL" > "$pkg/usr/bin/$PAQUETE"
